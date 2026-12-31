@@ -34,7 +34,7 @@ jobs:
 
       - name: Verify deployment identity (safe metadata only)
         run: |
-          node -e 'const k=require(process.env.GOOGLE_APPLICATION_CREDENTIALS); console.log("Credential project_id:", k.project_id); console.log("Credential client_email:", k.client_email); if (k.project_id !== "cool-tech-4959d" || k.client_email !== "firebase-adminsdk-fbsvc@cool-tech-4959d.iam.gserviceaccount.com") { console.error("Deployment credential does not match the IAM principal configured for this project."); process.exit(1); }'
+          node -e 'const k=require(process.env.GOOGLE_APPLICATION_CREDENTIALS); console.log("Credential project_id:", k.project_id); console.log("Credential client_email:", k.client_email); if (k.project_id !== "cool-tech-4959d" || k.client_email !== "cool-tech-hosting-deploy@cool-tech-4959d.iam.gserviceaccount.com") { console.error("Deployment credential does not match the expected deployment service account."); process.exit(1); }'
 
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
