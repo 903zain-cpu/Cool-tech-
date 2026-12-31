@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // IMPORTANT: Replace this placeholder with the UID of the owner account
+    // created in Firebase Authentication before deploying these rules.
+    function isOwner() {
+      return request.auth != null &&
+        request.auth.uid == "REPLACE_WITH_OWNER_FIREBASE_UID";
+    }
+
+    match /licenses/{licenseId} {
+      allow read: if isOwner() ||
+        (request.auth != null &&
+          (resource.data.status == "available" ||
+           resource.data.activatedUid == request.auth.uid));
+
+      allow create, delete: if isOwner();
+
+      // Only the owner can edit or revoke a licence, except that an authenticated
+      // app installation may claim an available licence exactly once.
+      allow update: if isOwner() ||
+        (request.auth != null &&
+         resource.data.status == "available" &&
+         request.resource.data.status == "active" &&
+         request.resource.data.activatedUid == request.auth.uid &&
+         request.resource.data.deviceId is string &&
+         request.resource.data.deviceId.size() > 10 &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(["status", "activatedUid", "deviceId", "activatedAt"]));
+    }
+  }
+}
