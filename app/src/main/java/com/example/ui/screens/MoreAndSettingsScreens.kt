@@ -7,6 +7,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MoneyOff
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -49,6 +51,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -86,6 +89,10 @@ import com.example.ui.theme.CoolSurface
 import com.example.ui.theme.CoolTextPrimary
 import com.example.ui.theme.CoolTextSecondary
 import com.example.utilities.Formatters
+import com.google.firebase.firestore.FirebaseFirestore
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.io.File
 import java.io.FileOutputStream
 
@@ -536,7 +543,7 @@ fun SettingsScreen(
 
     Scaffold(
         containerColor = CoolBackground,
-        topBar = { CoolTopBar("Settings", onNavigateBack = onBack) }
+        topBar = { CoolTopBar("Settings", "Manage your app", onNavigateBack = onBack) }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -546,14 +553,18 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            LicenseStatusCard()
+
+            SettingsSectionHeading("ACCOUNT & APP")
             CoolCard(contentPadding = PaddingValues(vertical = 4.dp)) {
                 MenuRow("Business Information", "Name, logo, phone & address", Icons.Outlined.Business, onOpenBusinessProfile)
                 HorizontalDivider(color = CoolDivider)
                 MenuRow("Backup & Restore", "Full JSON backup & CSV export", Icons.Outlined.Backup, onOpenBackupRestore)
                 HorizontalDivider(color = CoolDivider)
-                MenuRow("About Cool Tech", "Version 1.0.0", Icons.Outlined.Info, onOpenAbout)
+                MenuRow("About Cool Tech", "App information & contact", Icons.Outlined.Info, onOpenAbout)
             }
 
+            SettingsSectionHeading("PREFERENCES")
             CoolCard {
                 Text("Currency & Numbering", style = MaterialTheme.typography.titleMedium, color = CoolTextPrimary)
                 Spacer(Modifier.height(10.dp))
@@ -595,6 +606,153 @@ fun SettingsScreen(
                     )
                     onBack()
                 }
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingsSectionHeading(title: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .width(4.dp)
+                .height(20.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(CoolBluePrimary)
+        )
+        Spacer(Modifier.width(9.dp))
+        Text(title, style = MaterialTheme.typography.labelLarge, color = CoolTextSecondary, fontWeight = FontWeight.Bold)
+    }
+}
+
+private data class LicenceDisplay(
+    val title: String,
+    val detail: String,
+    val remaining: String,
+    val active: Boolean
+)
+
+@Composable
+private fun LicenseStatusCard() {
+    val context = LocalContext.current
+    var licence by remember { mutableStateOf<LicenceDisplay?>(null) }
+
+    LaunchedEffect(Unit) {
+        val prefs = context.getSharedPreferences("cool_tech_licensing", android.content.Context.MODE_PRIVATE)
+        val id = prefs.getString("license_document_id", null)
+        if (id.isNullOrBlank()) {
+            licence = LicenceDisplay("No active licence", "Activate a licence to see its validity here.", "NOT ACTIVE", false)
+        } else {
+            fun display(plan: String, duration: Long?, activatedAt: Long): LicenceDisplay {
+                val planName = when (plan) {
+                    "monthly" -> "Monthly plan"
+                    "yearly" -> "Yearly plan"
+                    "lifetime" -> "Lifetime plan"
+                    "free" -> "Free access"
+                    else -> "Licence plan"
+                }
+                if (plan == "lifetime" || plan == "free" && duration == null) {
+                    return LicenceDisplay(planName, "No expiry date", "NO EXPIRY", true)
+                }
+                val days = duration ?: 0L
+                val expiry = activatedAt + days * 86_400_000L
+                val remaining = if (expiry <= System.currentTimeMillis()) 0L
+                    else (expiry - System.currentTimeMillis() + 86_399_999L) / 86_400_000L
+                val date = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(expiry))
+                return LicenceDisplay(
+                    planName,
+                    if (remaining == 0L) "Expired on $date" else "Valid until $date",
+                    if (remaining == 0L) "EXPIRED" else "$remaining DAYS LEFT",
+                    remaining > 0L
+                )
+            }
+
+            val cachedPlan = prefs.getString("cached_plan_type", null)
+            val cachedAt = prefs.getLong("cached_activated_at_ms", 0L)
+            if (!cachedPlan.isNullOrBlank() && cachedAt > 0L) {
+                val cachedDuration = prefs.getLong("cached_duration_days", -1L).takeIf { it >= 0L }
+                licence = display(cachedPlan, cachedDuration, cachedAt)
+            } else {
+                licence = LicenceDisplay("Licence status", "Loading your activation details…", "CHECKING", true)
+            }
+
+            FirebaseFirestore.getInstance().collection("licenses").document(id).get()
+                .addOnSuccessListener { snapshot ->
+                    if (!snapshot.exists() || snapshot.getString("status") != "active") {
+                        licence = LicenceDisplay("Licence inactive", "Contact the Cool Tech owner for assistance.", "INACTIVE", false)
+                    } else {
+                        val plan = snapshot.getString("planType") ?: return@addOnSuccessListener
+                        val activatedAt = snapshot.getTimestamp("activatedAt")?.toDate()?.time
+                            ?: return@addOnSuccessListener
+                        val duration = snapshot.getLong("durationDays")
+                        prefs.edit()
+                            .putString("cached_plan_type", plan)
+                            .putLong("cached_duration_days", duration ?: -1L)
+                            .putLong("cached_activated_at_ms", activatedAt)
+                            .apply()
+                        licence = display(plan, duration, activatedAt)
+                    }
+                }
+                .addOnFailureListener {
+                    if (licence == null) {
+                        licence = LicenceDisplay("Licence details unavailable", "Connect to the internet once to load your expiry date.", "OFFLINE", false)
+                    }
+                }
+        }
+    }
+
+    val info = licence
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = Color(0xFF101A35),
+        border = BorderStroke(1.dp, Color(0xFF12BCEB).copy(alpha = 0.8f)),
+        shadowElevation = 6.dp
+    ) {
+        Column(Modifier.fillMaxWidth().padding(17.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier.size(44.dp).clip(RoundedCornerShape(13.dp)).background(Color(0xFF123D62)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Outlined.VerifiedUser, contentDescription = null, tint = Color(0xFF43E8FF), modifier = Modifier.size(25.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("LICENCE STATUS", color = Color(0xFF47EAFF), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    Text(info?.title ?: "Checking licence…", color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                }
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = if (info?.active == true) Color(0xFF123F3C) else Color(0xFF49313B)
+                ) {
+                    Text(
+                        if (info?.active == true) "ACTIVE" else info?.remaining ?: "CHECKING",
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                        color = if (info?.active == true) Color(0xFF64E8B7) else Color(0xFFFFA7B6),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            Spacer(Modifier.height(13.dp))
+            Text(
+                info?.remaining ?: "LOADING",
+                color = Color(0xFF47EAFF),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.ExtraBold
+            )
+            Text(
+                info?.detail ?: "Your plan and expiry information will appear here.",
+                color = Color(0xFFB8C9E8),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "Licence access is checked online when a connection is available.",
+                color = Color(0xFF8295B8),
+                style = MaterialTheme.typography.bodySmall
             )
         }
     }
