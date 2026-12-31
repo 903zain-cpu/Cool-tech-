@@ -4,84 +4,54 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cool Tech Owner Portal</title>
 <style>
-:root{color-scheme:dark;--bg:#070b19;--panel:rgba(15,24,48,.88);--line:rgba(104,129,255,.24);--cyan:#47eaff;--violet:#9b7bff;--muted:#9aa8c8;--white:#edf5ff}
-*{box-sizing:border-box}
-body{font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;max-width:1220px;margin:0 auto;padding:34px 22px 56px;color:var(--white);background:radial-gradient(ellipse at 12% 0%,rgba(44,76,190,.28),transparent 34%),radial-gradient(ellipse at 90% 12%,rgba(125,53,211,.2),transparent 32%),linear-gradient(145deg,#070b19,#0a1024 58%,#080b18);min-height:100vh}
-h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.5px;margin:0 0 5px;background:linear-gradient(90deg,#fff,var(--cyan) 55%,#b99cff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px rgba(71,234,255,.12)}
-h2{font-size:19px;letter-spacing:-.3px;margin:0 0 16px;color:#f4f7ff}
-p{margin-top:7px}.muted{color:var(--muted)}
-body>p.muted{margin:0 0 24px;font-size:14px}
-.panel{background:linear-gradient(145deg,rgba(19,30,59,.94),rgba(12,19,40,.94));border:1px solid var(--line);border-radius:18px;padding:24px;margin:18px 0;box-shadow:0 14px 42px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035);position:relative}
-.panel:focus-within{border-color:rgba(71,234,255,.42);box-shadow:0 0 0 1px rgba(71,234,255,.08),0 14px 42px rgba(0,0,0,.24)}
-input,select,button{font:inherit;padding:11px 14px;border-radius:10px;border:1px solid rgba(133,157,220,.28);max-width:100%;box-sizing:border-box}
-input,select{width:min(100%,390px);display:block;margin:9px 0 15px;background:#0a1229;color:var(--white);outline:none}
-input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(71,234,255,.1)}
-label{color:#c6d4f4;font-size:13px;font-weight:650}
-button{background:linear-gradient(105deg,#176eaa,#6550bd);color:white;border:1px solid rgba(125,222,255,.3);cursor:pointer;margin:4px 5px 4px 0;font-weight:650;box-shadow:0 5px 18px rgba(42,104,196,.18);transition:transform .16s ease,filter .16s ease,border-color .16s ease}
-button:hover:not(:disabled){filter:brightness(1.16);transform:translateY(-1px);border-color:rgba(71,234,255,.7)}
-button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-button.secondary{background:rgba(74,99,155,.2);color:#cfe7ff;border-color:rgba(112,151,222,.3);box-shadow:none}
-button.danger{background:linear-gradient(110deg,#87334f,#a74755);border-color:rgba(255,133,157,.35)}
-button.delete{background:linear-gradient(110deg,#8f244c,#c33e69);border-color:rgba(255,122,169,.48);color:#fff}
-table{width:100%;min-width:760px;border-collapse:separate;border-spacing:0}
-th,td{text-align:left;padding:13px 12px;border-bottom:1px solid rgba(129,151,205,.14);font-size:13px;vertical-align:middle}
-th{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#8fa9d9;background:rgba(56,76,130,.18);position:sticky;top:0}
-td{color:#dce7ff}
-td:last-child,th:last-child{position:sticky;right:0;background:#111c39;box-shadow:-12px 0 18px rgba(5,10,24,.5);min-width:240px}
-td:last-child button{font-size:12px;padding:8px 10px;margin:3px 3px 3px 0}
-tr:hover td{background-color:rgba(65,91,159,.12)}
-tr:hover td:last-child{background:#18264a}
-code{overflow-wrap:anywhere}.hidden{display:none}
-.notice{padding:15px;background:linear-gradient(110deg,rgba(25,112,145,.2),rgba(103,69,169,.18));border:1px solid rgba(71,234,255,.28);border-radius:12px;margin:14px 0;color:#e8faff;overflow-wrap:anywhere}
-#signIn,#create{background:linear-gradient(100deg,#087eaa,#6250c6);box-shadow:0 0 22px rgba(71,234,255,.13)}
-#signOut{float:right}
-#refresh{margin:0 0 14px}
-#dashboard .panel:first-child{border-color:rgba(155,123,255,.3)}
-#licenses tr td:nth-child(3){font-weight:700}
-#licenses tr td:nth-child(3)::first-letter{text-transform:uppercase}
-#licenses tr td:nth-child(3){color:#9ee9cf}
-#licenses tr:has(td:nth-child(3):is(:empty)) td:nth-child(3){color:var(--muted)}
-#freeDuration{padding:12px 14px;border:1px dashed rgba(155,123,255,.35);border-radius:12px;margin:12px 0}
-body>.panel:last-child{border-style:dashed;background:rgba(13,20,40,.7);font-size:13px}
-@media(max-width:650px){body{padding:22px 12px 40px}.panel{padding:17px;border-radius:15px;margin:14px 0}h2{font-size:17px}#signOut{float:none;margin-left:0}input,select{width:100%}td:last-child,th:last-child{min-width:230px}}
+:root{color-scheme:dark;--bg:#070b19;--panel:#101a35;--line:rgba(104,129,255,.24);--cyan:#47eaff;--violet:#9b7bff;--muted:#9aa8c8;--white:#edf5ff;--green:#53e6b2}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 20% 0%,rgba(44,76,190,.22),transparent 35%),radial-gradient(ellipse at 90% 12%,rgba(125,53,211,.18),transparent 32%),#070b19;color:var(--white);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+button,input,select{font:inherit;border-radius:10px}button{padding:10px 14px;border:1px solid rgba(125,222,255,.3);background:linear-gradient(105deg,#176eaa,#6550bd);color:#fff;font-weight:700;cursor:pointer;transition:.18s}button:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed}button.secondary{background:rgba(74,99,155,.2);color:#cfe7ff;border-color:rgba(112,151,222,.3)}button.danger{background:linear-gradient(110deg,#87334f,#a74755)}button.delete{background:linear-gradient(110deg,#8f244c,#c33e69);border-color:rgba(255,122,169,.48)}
+input,select{width:100%;padding:12px 14px;margin:8px 0 15px;background:#0a1229;color:var(--white);border:1px solid rgba(133,157,220,.28);outline:none}input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(71,234,255,.1)}label{font-size:12px;color:#c6d4f4;font-weight:700}
+.shell{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:238px;padding:25px 17px;background:rgba(8,14,31,.94);border-right:1px solid var(--line);z-index:5;display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 28px}.brand-mark{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#0d9cc5,#7952d9);box-shadow:0 0 25px #3adff044;font-size:20px}.brand strong{display:block;font-size:16px;letter-spacing:.3px}.brand small{color:var(--muted);font-size:10px;letter-spacing:1.5px}.nav-label{padding:12px 10px 8px;color:#6f82ae;font-size:10px;font-weight:800;letter-spacing:1.5px}.nav a{display:flex;gap:12px;align-items:center;text-decoration:none;color:#9aadd5;padding:11px 12px;margin:3px 0;border-radius:10px;font-weight:650}.nav a:hover,.nav a.active{color:#eafaff;background:linear-gradient(90deg,rgba(41,173,213,.17),rgba(120,86,214,.13));border:1px solid rgba(71,234,255,.13)}.side-foot{margin-top:auto;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--muted);font-size:11px}.main{margin-left:238px;padding:26px clamp(16px,3vw,42px) 55px;max-width:1600px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:25px}.eyebrow{font-size:10px;letter-spacing:2px;color:#8296c4;font-weight:800}.topbar h1{font-size:clamp(22px,3vw,29px);margin:2px 0;letter-spacing:-.8px}.top-actions{display:flex;align-items:center;gap:12px}.connection{display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid rgba(83,230,178,.25);border-radius:30px;background:rgba(35,154,119,.1);font-size:11px;color:#8cf0c9}.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green)}
+#signOut{display:none}.hero{position:relative;overflow:hidden;padding:26px 28px;border:1px solid rgba(129,117,255,.32);border-radius:18px;background:linear-gradient(110deg,rgba(16,71,112,.72),rgba(54,39,103,.72)),#101a35;box-shadow:0 18px 50px #0004;margin-bottom:19px}.hero:after{content:"";position:absolute;width:210px;height:210px;border:1px solid #8c8aff33;border-radius:50%;right:7%;top:-110px;box-shadow:0 0 0 22px #8c8aff0c,0 0 0 46px #8c8aff08}.hero h2{font-size:clamp(21px,3vw,28px);margin:3px 0 5px}.hero p{margin:0;color:#b8c9ec}.hero-tag{color:#71eaff;font-size:10px;letter-spacing:1.7px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 20px}.stat{padding:17px 18px;border-radius:15px;background:linear-gradient(145deg,rgba(20,32,63,.96),rgba(12,20,42,.96));border:1px solid var(--line);box-shadow:0 12px 30px #0002}.stat-top{display:flex;justify-content:space-between;align-items:center;color:#9aaed6;font-size:11px}.stat-icon{font-size:18px}.stat strong{display:block;font-size:28px;letter-spacing:-1px;margin-top:9px}.stat small{color:#8093bd;font-size:10px}
+.panel{background:linear-gradient(145deg,rgba(19,30,59,.96),rgba(12,19,40,.96));border:1px solid var(--line);border-radius:17px;padding:21px;margin:17px 0;box-shadow:0 14px 42px rgba(0,0,0,.2)}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.panel h2{font-size:16px;margin:0;color:#f4f7ff}.panel-sub{color:var(--muted);font-size:11px;margin:4px 0 0}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.wide{grid-column:1/-1}.create-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.notice{padding:14px;background:linear-gradient(110deg,rgba(25,112,145,.2),rgba(103,69,169,.18));border:1px solid rgba(71,234,255,.28);border-radius:12px;margin:14px 0;color:#e8faff;overflow-wrap:anywhere}.notice button{margin-left:10px}.muted{color:var(--muted);font-size:11px}.hidden{display:none!important}
+.table-wrap{overflow-x:auto;border:1px solid rgba(129,151,205,.13);border-radius:12px}table{width:100%;min-width:780px;border-collapse:separate;border-spacing:0}th,td{text-align:left;padding:13px 12px;border-bottom:1px solid rgba(129,151,205,.14);font-size:12px;vertical-align:middle}th{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8fa9d9;background:#182544;position:sticky;top:0;z-index:1}td{color:#dce7ff}td:last-child,th:last-child{position:sticky;right:0;background:#111c39;box-shadow:-12px 0 18px rgba(5,10,24,.5);min-width:250px;z-index:2}td:last-child button{font-size:10px;padding:8px;margin:2px}tr:hover td{background-color:rgba(65,91,159,.12)}tr:hover td:last-child{background:#18264a}.status-pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#164a43;color:#8cf0c9;font-size:10px;font-weight:800}.status-pill.revoked{background:#55243b;color:#ff9bb8}.status-pill.available{background:#203b63;color:#9fd5ff}
+#freeDuration{padding:12px 14px;border:1px dashed rgba(155,123,255,.35);border-radius:12px;margin:12px 0}.security{border-style:dashed;color:#9aa8c8;font-size:11px}.security strong{color:#d8e5ff}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar{width:205px}.main{margin-left:205px}}
+@media(max-width:700px){.sidebar{position:static;width:auto;height:auto;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 4px 10px}.nav{display:flex;overflow:auto;gap:5px}.nav-label,.side-foot{display:none}.nav a{white-space:nowrap;padding:8px 10px;font-size:11px}.main{margin:0;padding:17px 12px 35px}.topbar{align-items:flex-start}.top-actions{flex-direction:column;align-items:flex-end;gap:6px}.connection{font-size:10px;padding:7px 9px}.hero{padding:21px 18px}.panel{padding:16px}.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}.grid{gap:9px}.stat{padding:13px}.stat strong{font-size:23px}.stat-top{font-size:10px}.table-wrap{overflow-x:auto}td:last-child,th:last-child{min-width:250px}}
+@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.topbar h1{font-size:20px}.connection{max-width:120px}}
 </style>
 </head>
 <body>
-<h1>Cool Tech Owner Portal</h1>
-<p class="muted">Create, view, revoke and reset one-device customer licences.</p>
-<div class="panel">
-<h2>Owner sign-in</h2><p class="muted">Use your Firebase owner account. Never share this account.</p>
-<input id="email" type="email" autocomplete="username" placeholder="Owner email">
-<input id="password" type="password" autocomplete="current-password" placeholder="Password">
-<button id="signIn">Sign in</button><button id="signOut" class="secondary hidden">Sign out</button>
-<p id="authStatus" class="muted">Signed out</p>
-</div>
-<main id="dashboard" class="hidden">
-<div class="panel">
-<h2>Create a licence</h2>
-<input id="customer" placeholder="Customer / friend name">
-<label for="plan">Licence plan</label>
-<select id="plan">
-<option value="monthly">Monthly — Rs. 500 (30 days)</option>
-<option value="yearly">Yearly — Rs. 2,500 (365 days)</option>
-<option value="lifetime">Lifetime — Rs. 6,000</option>
-<option value="free">Free — owner approval only</option>
-</select>
-<div id="freeDuration" class="hidden">
-<label for="freeDays">Free licence duration in days (leave blank for lifetime)</label>
-<input id="freeDays" type="number" min="1" max="36500" placeholder="e.g. 30, 90, 365">
-</div>
-<button id="create">Generate one-device licence</button>
-<div id="newCode" class="notice hidden"></div>
-<p class="muted">Free licences are not publicly available. Create one here only after personally approving the friend or personal-use request. The code is shown once; send it privately. New codes have a Copy button when generated.</p><p class="muted">Existing activation codes are stored only as one-way hashes, so old codes cannot be displayed or copied again. You can permanently delete old test records from the Licences list.</p>
-<p class="muted">For paid plans, the 30- or 365-day period starts on the customer's first successful activation, not on the payment date or code creation date.</p>
-</div>
-<div class="panel">
-<h2>Licences</h2><button id="refresh" class="secondary">Refresh list</button>
-<div style="overflow-x:auto"><table><thead><tr><th>Customer</th><th>Plan</th><th>Status</th><th>Activated</th><th>Actions</th></tr></thead><tbody id="licenses"></tbody></table></div>
-</div>
-</main>
-<div class="panel muted"><strong>Security:</strong> Only the Firebase owner account can create, reset or revoke licences. Keep owner credentials and service-account keys private.</div>
+<div class="shell">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-mark">✦</div><div><strong>COOL TECH</strong><small>OWNER CONTROL</small></div></div>
+ <div class="nav-label">WORKSPACE</div><nav class="nav"><a class="active" href="#overview">◈ &nbsp; Overview</a><a href="#createPanel">＋ &nbsp; Create licence</a><a href="#licencePanel">▤ &nbsp; Licences</a></nav>
+ <div class="side-foot">🔒 Owner access only<br><span>Manage customer activations securely.</span></div>
+</aside>
+<main class="main">
+ <header class="topbar"><div><div class="eyebrow">COOL TECH / ADMINISTRATION</div><h1>Owner Dashboard</h1></div><div class="top-actions"><span class="connection"><i class="dot"></i> Firebase connected</span><button id="signOut" class="secondary">Sign out</button></div></header>
+ <section id="overview" class="hero"><div class="hero-tag">CONTROL CENTRE · LICENSING</div><h2>Welcome back, Owner 👋</h2><p>Manage activation codes, customer access and device licences from one place.</p></section>
+ <section class="grid" aria-label="Licence summary">
+  <div class="stat"><div class="stat-top"><span>TOTAL LICENCES</span><span class="stat-icon">▤</span></div><strong id="totalCount">—</strong><small>All records in your portal</small></div>
+  <div class="stat"><div class="stat-top"><span>ACTIVE</span><span class="stat-icon">◉</span></div><strong id="activeCount">—</strong><small>Activated licences</small></div>
+  <div class="stat"><div class="stat-top"><span>AVAILABLE</span><span class="stat-icon">✧</span></div><strong id="availableCount">—</strong><small>Ready to activate</small></div>
+  <div class="stat"><div class="stat-top"><span>REVOKED</span><span class="stat-icon">⊘</span></div><strong id="revokedCount">—</strong><small>Access disabled online</small></div>
+ </section>
+ <section class="panel" id="loginPanel"><div class="panel-head"><div><h2>Owner sign-in</h2><p class="panel-sub">Sign in with your Firebase owner account.</p></div><span>🔐</span></div><div class="form-grid"><div><label for="email">OWNER EMAIL</label><input id="email" type="email" autocomplete="username" placeholder="Owner email"></div><div><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div></div><button id="signIn">Sign in to dashboard</button><p id="authStatus" class="muted">Signed out</p></section>
+ <div id="dashboard" class="hidden">
+  <section class="panel" id="createPanel"><div class="panel-head"><div><h2>✦ Generate new licence</h2><p class="panel-sub">Create a secure, one-device activation code.</p></div><span class="eyebrow">NEW ACTIVATION</span></div>
+   <div class="form-grid"><div><label for="customer">CUSTOMER / FRIEND NAME</label><input id="customer" placeholder="Customer / friend name"></div><div><label for="plan">LICENCE PLAN</label><select id="plan"><option value="monthly">Monthly — Rs. 500 (30 days)</option><option value="yearly">Yearly — Rs. 2,500 (365 days)</option><option value="lifetime">Lifetime — Rs. 6,000</option><option value="free">Free — owner approval only</option></select></div></div>
+   <div id="freeDuration" class="hidden"><label for="freeDays">FREE LICENCE DURATION IN DAYS (leave blank for lifetime)</label><input id="freeDays" type="number" min="1" max="36500" placeholder="e.g. 30, 90, 365"></div>
+   <div class="create-row"><button id="create">Generate activation code</button><span class="muted">Unique code · One device per licence</span></div>
+   <div id="newCode" class="notice hidden"></div>
+   <p class="muted">Free licences are private and require your approval. New activation codes are shown once. Existing codes are stored as one-way hashes and cannot be recovered, but their individual records can be deleted.</p>
+   <p class="muted">Monthly and yearly periods begin on first successful activation, not payment or code creation.</p>
+  </section>
+  <section class="panel" id="licencePanel"><div class="panel-head"><div><h2>▤ Licence management</h2><p class="panel-sub">Review status and manage each customer's device access.</p></div><button id="refresh" class="secondary">↻ Refresh</button></div>
+   <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Plan</th><th>Status</th><th>Activated</th><th>Actions</th></tr></thead><tbody id="licenses"></tbody></table></div>
+   <p class="muted">On small screens, swipe the table horizontally. The Actions column stays pinned on the right.</p>
+  </section>
+ </div>
+ <section class="panel security"><strong>🔒 Security reminder:</strong> Only the Firebase owner account can create, reset or revoke licences. Keep owner credentials and service-account keys private.</section>
+</main></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
@@ -94,7 +64,7 @@ const show=(id,yes)=>el(id).classList.toggle("hidden",!yes);
 el("plan").onchange=()=>show("freeDuration",el("plan").value==="free");
 el("signIn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,el("email").value.trim(),el("password").value);}catch(e){el("authStatus").textContent=e.message;}};
 el("signOut").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,user=>{show("dashboard",!!user);show("signOut",!!user);show("signIn",!user);el("authStatus").textContent=user?"Signed in: "+user.email:"Signed out";if(user)refresh();});
+onAuthStateChanged(auth,user=>{show("dashboard",!!user);show("signOut",!!user);show("loginPanel",!user);el("authStatus").textContent=user?"Signed in: "+user.email:"Signed out";if(user)refresh();});
 el("create").onclick=async()=>{
  if(!auth.currentUser)return;
  const plan=el("plan").value,customer=el("customer").value.trim()||(plan==="free"?"Approved friend / personal use":"Customer");
@@ -108,9 +78,9 @@ el("create").onclick=async()=>{
 };
 async function refresh(){
  try{
-  const snap=await getDocs(collection(db,"licenses"));el("licenses").replaceChildren();
+  const snap=await getDocs(collection(db,"licenses"));el("licenses").replaceChildren();let total=0,active=0,available=0,revoked=0;
   snap.forEach(item=>{
-   const d=item.data(),tr=document.createElement("tr");
+   const d=item.data(),tr=document.createElement("tr");total++;if(d.status==="active")active++;else if(d.status==="available")available++;else if(d.status==="revoked")revoked++;
    const cell=value=>{const td=document.createElement("td");td.textContent=value;return td;};
    const planLabel={monthly:"Monthly (30 days)",yearly:"Yearly (365 days)",lifetime:"Lifetime",free:d.durationDays==null?"Free (lifetime)":"Free ("+d.durationDays+" days)"}[d.planType]||"Legacy";
    const actions=document.createElement("td"),revoke=document.createElement("button");revoke.className="danger";revoke.textContent="Revoke";revoke.disabled=d.status==="revoked";
@@ -119,8 +89,8 @@ async function refresh(){
    reset.onclick=async()=>{if(confirm("Allow this licence to activate on a new installation?")){await updateDoc(item.ref,{status:"available",activatedUid:null,deviceId:null,activatedAt:null});await refresh();}};
    const remove=document.createElement("button");remove.className="delete";remove.textContent="Delete permanently";remove.title="Permanently delete this licence record";remove.onclick=async()=>{if(confirm("Permanently delete this licence record? This cannot be undone. The activation code itself cannot be recovered later.")){try{await deleteDoc(item.ref);await refresh();}catch(e){alert("Could not delete licence: "+e.message);}}};
    actions.append(revoke,reset,remove);
-   tr.append(cell(d.customer||"Customer"),cell(planLabel),cell(d.status||"unknown"),cell(d.activatedAt?.toDate?.().toLocaleString()||"Not activated"),actions);el("licenses").append(tr);
-  });
+   const statusCell=cell("");const pill=document.createElement("span");pill.className="status-pill "+(d.status||"");pill.textContent=d.status||"unknown";statusCell.append(pill);tr.append(cell(d.customer||"Customer"),cell(planLabel),statusCell,cell(d.activatedAt?.toDate?.().toLocaleString()||"Not activated"),actions);el("licenses").append(tr);
+  });el("totalCount").textContent=total;el("activeCount").textContent=active;el("availableCount").textContent=available;el("revokedCount").textContent=revoked;
  }catch(e){el("authStatus").textContent="Could not load licences: "+e.message;}
 }
 el("refresh").onclick=refresh;
