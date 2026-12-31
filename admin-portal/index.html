@@ -7,7 +7,7 @@
 body{font:16px system-ui,sans-serif;max-width:980px;margin:36px auto;padding:0 16px;color:#172033;background:#f5f7fb}
 h1{margin-bottom:4px}.muted{color:#5c6678}.panel{background:#fff;border:1px solid #dce2ec;border-radius:14px;padding:20px;margin:18px 0}
 input,select,button{font:inherit;padding:11px;border-radius:8px;border:1px solid #c7d0df;max-width:100%;box-sizing:border-box}
-input,select{width:min(100%,340px);display:block;margin:8px 0}button{background:#1458a6;color:white;border:0;cursor:pointer;margin:4px}button.secondary{background:#e8eef7;color:#173b66}button.danger{background:#a52a2a}
+input,select{width:min(100%,340px);display:block;margin:8px 0}button{background:#1458a6;color:white;border:0;cursor:pointer;margin:4px}button.secondary{background:#e8eef7;color:#173b66}button.danger{background:#a52a2a}button.delete{background:#6b2638}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #e5e9f0;font-size:14px}code{overflow-wrap:anywhere}.hidden{display:none}.notice{padding:12px;background:#edf4ff;border-radius:8px;margin:12px 0}
 </style>
 </head>
@@ -38,7 +38,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;bor
 </div>
 <button id="create">Generate one-device licence</button>
 <div id="newCode" class="notice hidden"></div>
-<p class="muted">Free licences are not publicly available. Create one here only after personally approving the friend or personal-use request. The code is shown once; send it privately.</p>
+<p class="muted">Free licences are not publicly available. Create one here only after personally approving the friend or personal-use request. The code is shown once; send it privately. New codes have a Copy button when generated.</p><p class="muted">Existing activation codes are stored only as one-way hashes, so old codes cannot be displayed or copied again. You can permanently delete old test records from the Licences list.</p>
 <p class="muted">For paid plans, the 30- or 365-day period starts on the customer's first successful activation, not on the payment date or code creation date.</p>
 </div>
 <div class="panel">
@@ -50,7 +50,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;bor
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {getFirestore,collection,doc,setDoc,getDocs,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {getFirestore,collection,doc,setDoc,getDocs,updateDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDffnpkg_fKfnsajkDPsac1O9Zocvzoevk",authDomain:"cool-tech-4959d.firebaseapp.com",projectId:"cool-tech-4959d",appId:"1:292752574598:web:3d5ddec39b0159e9c2e907",storageBucket:"cool-tech-4959d.firebasestorage.app",messagingSenderId:"292752574598",measurementId:"G-QYNTYWSV1X"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),el=id=>document.getElementById(id);
 const hash=async value=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)))].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -68,7 +68,7 @@ el("create").onclick=async()=>{
  const code=randomCode(),id=await hash(code);
  try{
   await setDoc(doc(db,"licenses",id),{customer,planType:plan,durationDays,status:"available",deviceLimit:1,activatedUid:null,deviceId:null,createdAt:serverTimestamp(),activatedAt:null});
-  el("newCode").textContent="NEW ACTIVATION CODE (copy now): "+code;show("newCode",true);el("customer").value="";el("freeDays").value="";await refresh();
+  el("newCode").replaceChildren();const codeLabel=document.createElement("strong");codeLabel.textContent="NEW ACTIVATION CODE: "+code+" ";const copyCode=document.createElement("button");copyCode.className="secondary";copyCode.textContent="Copy code";copyCode.onclick=async()=>{try{await navigator.clipboard.writeText(code);copyCode.textContent="Copied";}catch(e){alert("Copy failed. Please select and copy the code manually.");}};el("newCode").append(codeLabel,copyCode);show("newCode",true);el("customer").value="";el("freeDays").value="";await refresh();
  }catch(e){alert("Could not create licence: "+e.message);}
 };
 async function refresh(){
@@ -82,7 +82,8 @@ async function refresh(){
    revoke.onclick=async()=>{if(confirm("Revoke this licence?")){await updateDoc(item.ref,{status:"revoked"});await refresh();}};
    const reset=document.createElement("button");reset.className="secondary";reset.textContent="Reset device";
    reset.onclick=async()=>{if(confirm("Allow this licence to activate on a new installation?")){await updateDoc(item.ref,{status:"available",activatedUid:null,deviceId:null,activatedAt:null});await refresh();}};
-   actions.append(revoke,reset);
+   const remove=document.createElement("button");remove.className="delete";remove.textContent="Delete permanently";remove.title="Permanently delete this licence record";remove.onclick=async()=>{if(confirm("Permanently delete this licence record? This cannot be undone. The activation code itself cannot be recovered later.")){try{await deleteDoc(item.ref);await refresh();}catch(e){alert("Could not delete licence: "+e.message);}}};
+   actions.append(revoke,reset,remove);
    tr.append(cell(d.customer||"Customer"),cell(planLabel),cell(d.status||"unknown"),cell(d.activatedAt?.toDate?.().toLocaleString()||"Not activated"),actions);el("licenses").append(tr);
   });
  }catch(e){el("authStatus").textContent="Could not load licences: "+e.message;}
