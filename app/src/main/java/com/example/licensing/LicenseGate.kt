@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,9 +34,8 @@ import java.util.UUID
 
 /**
  * Online one-installation licence gate.
- *
- * A Firebase project and the matching Firestore security rules must be configured before release.
- * The local installation ID is not a hardware fingerprint; it is an app-installation token.
+ * Subscription duration is measured from Firestore's server-recorded first activation time.
+ * The installation ID is an app-installation token, not a hardware fingerprint.
  */
 @Composable
 fun LicenseGate(content: @Composable () -> Unit) {
@@ -55,6 +53,17 @@ fun LicenseGate(content: @Composable () -> Unit) {
         message = error?.localizedMessage ?: "The licence could not be verified. Please try again."
     }
 
+    fun isWithinTerm(snapshot: com.google.firebase.firestore.DocumentSnapshot): Boolean {
+        val plan = snapshot.getString("planType") ?: return false
+        if (plan == "lifetime") return true
+        val durationDays = snapshot.getLong("durationDays")
+        if (plan == "free" && durationDays == null) return true
+        val activatedAt = snapshot.getTimestamp("activatedAt") ?: return false
+        if (durationDays == null || durationDays <= 0L) return false
+        val expiryMillis = activatedAt.toDate().time + durationDays * 24L * 60L * 60L * 1000L
+        return System.currentTimeMillis() < expiryMillis
+    }
+
     fun verifyExisting(userId: String) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val documentId = prefs.getString(KEY_LICENSE_ID, null)
@@ -70,9 +79,10 @@ fun LicenseGate(content: @Composable () -> Unit) {
                 activated = snapshot.exists() &&
                     snapshot.getString("status") == "active" &&
                     snapshot.getString("activatedUid") == userId &&
-                    snapshot.getString("deviceId") == deviceId
+                    snapshot.getString("deviceId") == deviceId &&
+                    isWithinTerm(snapshot)
                 if (!activated) {
-                    message = "This licence is not active on this installation. Contact the Cool Tech owner."
+                    message = "This licence has expired or is not active on this installation. Contact the Cool Tech owner."
                 }
             }
             .addOnFailureListener { setError(it) }
@@ -87,13 +97,10 @@ fun LicenseGate(content: @Composable () -> Unit) {
         } else {
             val auth = FirebaseAuth.getInstance()
             val current = auth.currentUser
-            if (current != null) {
-                verifyExisting(current.uid)
-            } else {
-                auth.signInAnonymously()
-                    .addOnSuccessListener { result -> verifyExisting(result.user?.uid.orEmpty()) }
-                    .addOnFailureListener { setError(it) }
-            }
+            if (current != null) verifyExisting(current.uid)
+            else auth.signInAnonymously()
+                .addOnSuccessListener { result -> verifyExisting(result.user?.uid.orEmpty()) }
+                .addOnFailureListener { setError(it) }
         }
     }
 
@@ -110,7 +117,7 @@ fun LicenseGate(content: @Composable () -> Unit) {
         ) {
             Text("Cool Tech", style = MaterialTheme.typography.headlineLarge)
             Spacer(Modifier.height(8.dp))
-            Text("Activate your purchased licence", style = MaterialTheme.typography.titleMedium)
+            Text("Activate your Cool Tech licence", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(24.dp))
             if (checking || busy) {
                 CircularProgressIndicator()
@@ -137,14 +144,21 @@ fun LicenseGate(content: @Composable () -> Unit) {
                         message = ""
                         val auth = FirebaseAuth.getInstance()
                         val activate = { uid: String ->
-                            val ref = FirebaseFirestore.getInstance().collection("licenses").document(sha256(code))
+                            val id = sha256(code)
+                            val ref = FirebaseFirestore.getInstance().collection("licenses").document(id)
                             val deviceId = installationId(context)
                             FirebaseFirestore.getInstance().runTransaction { transaction ->
                                 val snapshot = transaction.get(ref)
-                                val status = snapshot.getString("status")
-                                if (!snapshot.exists() || status != "available") {
+                                if (!snapshot.exists() || snapshot.getString("status") != "available") {
                                     throw IllegalStateException("This code is invalid, already used, or revoked.")
                                 }
+                                val plan = snapshot.getString("planType")
+                                val days = snapshot.getLong("durationDays")
+                                val validPlan = plan == "lifetime" ||
+                                    plan == "monthly" && days == 30L ||
+                                    plan == "yearly" && days == 365L ||
+                                    plan == "free" && (days == null || days in 1L..36500L)
+                                if (!validPlan) throw IllegalStateException("This licence plan is invalid. Contact the Cool Tech owner.")
                                 transaction.update(
                                     ref,
                                     mapOf(
@@ -157,7 +171,7 @@ fun LicenseGate(content: @Composable () -> Unit) {
                                 true
                             }.addOnSuccessListener {
                                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                                    .edit().putString(KEY_LICENSE_ID, sha256(code)).apply()
+                                    .edit().putString(KEY_LICENSE_ID, id).apply()
                                 busy = false
                                 activated = true
                             }.addOnFailureListener { setError(it) }
@@ -169,16 +183,14 @@ fun LicenseGate(content: @Composable () -> Unit) {
                             .addOnFailureListener { setError(it) }
                     },
                     enabled = configured && !busy && licenseCode.isNotBlank()
-                ) {
-                    Text("Activate Cool Tech")
-                }
+                ) { Text("Activate Cool Tech") }
                 if (message.isNotBlank()) {
                     Spacer(Modifier.height(12.dp))
                     Text(message, color = MaterialTheme.colorScheme.error)
                 }
                 Spacer(Modifier.height(20.dp))
                 Text(
-                    "One activation code can be used on one app installation. If you replace your phone, ask the Cool Tech owner to reset your licence.",
+                    "Your subscription starts on first activation. One code works on one app installation. For renewal or a phone replacement, contact the Cool Tech owner.",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
