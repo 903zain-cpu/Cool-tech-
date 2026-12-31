@@ -1,6 +1,8 @@
 package com.example.licensing
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -9,6 +11,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -214,14 +219,54 @@ fun LicenseGate(content: @Composable () -> Unit) {
 
     Surface(color = MaterialTheme.colorScheme.background) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Top
         ) {
             Text("Cool Tech", style = MaterialTheme.typography.headlineLarge)
             Spacer(Modifier.height(8.dp))
-            Text("Activate your Cool Tech licence", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(24.dp))
+            Text("Welcome! Choose a plan to get started.", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(16.dp))
+
+            Text("Choose your plan", style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(8.dp))
+            PlanPurchaseOption(
+                title = "Monthly",
+                price = "Rs. 500",
+                description = "30 days from first activation",
+                onBuy = { openCoolTechWhatsApp(context, "Hello Cool Tech, I want to buy the Monthly plan (Rs. 500). Please guide me with payment and activation.") }
+            )
+            PlanPurchaseOption(
+                title = "Yearly",
+                price = "Rs. 2,500",
+                description = "365 days from first activation",
+                onBuy = { openCoolTechWhatsApp(context, "Hello Cool Tech, I want to buy the Yearly plan (Rs. 2,500). Please guide me with payment and activation.") }
+            )
+            PlanPurchaseOption(
+                title = "Lifetime",
+                price = "Rs. 6,000",
+                description = "One-time payment; no expiry",
+                onBuy = { openCoolTechWhatsApp(context, "Hello Cool Tech, I want to buy the Lifetime plan (Rs. 6,000). Please guide me with payment and activation.") }
+            )
+
+            Spacer(Modifier.height(12.dp))
+            Text("Payment methods", style = MaterialTheme.typography.titleMedium)
+            Text("Easypaisa: 03433676056", style = MaterialTheme.typography.bodyLarge)
+            Text("JazzCash: 03072644658", style = MaterialTheme.typography.bodyLarge)
+            Text("WhatsApp: 03433676056", style = MaterialTheme.typography.bodyLarge)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "After choosing a plan, message us on WhatsApp. Pay using Easypaisa or JazzCash, then send your payment confirmation. Your licence code will be issued after we confirm the payment in our account.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Button(
+                onClick = { openCoolTechWhatsApp(context, "Hello Cool Tech, I would like information about the app and subscription plans.") },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Contact Cool Tech on WhatsApp") }
+
+            Spacer(Modifier.height(20.dp))
+            Text("Already purchased? Activate your licence", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(12.dp))
             if (checking || busy) {
                 CircularProgressIndicator()
                 Spacer(Modifier.height(12.dp))
@@ -346,3 +391,30 @@ private fun sha256(value: String): String =
     MessageDigest.getInstance("SHA-256")
         .digest(value.toByteArray(Charsets.UTF_8))
         .joinToString("") { "%02x".format(it) }
+
+@Composable
+private fun PlanPurchaseOption(
+    title: String,
+    price: String,
+    description: String,
+    onBuy: () -> Unit
+) {
+    androidx.compose.material3.Card(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(price, style = MaterialTheme.typography.headlineSmall)
+            Text(description, style = MaterialTheme.typography.bodySmall)
+            Spacer(Modifier.height(8.dp))
+            Button(onClick = onBuy, modifier = Modifier.fillMaxWidth()) {
+                Text("Buy this plan on WhatsApp")
+            }
+        }
+    }
+}
+
+private fun openCoolTechWhatsApp(context: Context, message: String) {
+    val url = "https://wa.me/923433676056?text=" + Uri.encode(message)
+    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+}
