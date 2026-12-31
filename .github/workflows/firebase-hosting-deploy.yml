@@ -32,6 +32,10 @@ jobs:
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
 
+      - name: Verify deployment identity (safe metadata only)
+        run: |
+          node -e 'const k=require(process.env.GOOGLE_APPLICATION_CREDENTIALS); console.log("Credential project_id:", k.project_id); console.log("Credential client_email:", k.client_email); if (k.project_id !== "cool-tech-4959d" || k.client_email !== "firebase-adminsdk-fbsvc@cool-tech-4959d.iam.gserviceaccount.com") { console.error("Deployment credential does not match the IAM principal configured for this project."); process.exit(1); }'
+
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
 
