@@ -6,6 +6,10 @@ import android.net.Uri
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -217,158 +221,310 @@ fun LicenseGate(content: @Composable () -> Unit) {
         return
     }
 
-    Surface(color = MaterialTheme.colorScheme.background) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = androidx.compose.ui.graphics.Color(0xFF070B19)
+    ) {
         Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Top
+            modifier = Modifier.fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Cool Tech", style = MaterialTheme.typography.headlineLarge)
-            Spacer(Modifier.height(8.dp))
-            Text("Welcome! Choose a plan to get started.", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(16.dp))
+            // Brand header follows the Cool Tech owner portal visual language.
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(
+                                    androidx.compose.ui.graphics.Color(0xFF08BCEB),
+                                    androidx.compose.ui.graphics.Color(0xFF8050E8)
+                                )
+                            ),
+                            androidx.compose.foundation.shape.RoundedCornerShape(15.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("✦", color = androidx.compose.ui.graphics.Color.White,
+                        style = MaterialTheme.typography.headlineMedium)
+                }
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(
+                        "COOL TECH",
+                        color = androidx.compose.ui.graphics.Color(0xFFEDF5FF),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold
+                    )
+                    Text(
+                        "HOME SERVICES",
+                        color = androidx.compose.ui.graphics.Color(0xFF8DA8D5),
+                        style = MaterialTheme.typography.labelSmall,
+                        letterSpacing = androidx.compose.ui.unit.sp(2)
+                    )
+                }
+            }
 
-            Text("Choose your plan", style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.height(8.dp))
+            // Activation/login is deliberately placed first, above the plans.
+            NeonPanel(borderColor = androidx.compose.ui.graphics.Color(0xFF377FEA)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("🔐", style = MaterialTheme.typography.headlineMedium)
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            "Already have an activation code?",
+                            color = androidx.compose.ui.graphics.Color(0xFFF2F6FF),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                        )
+                        Text(
+                            "Paste your code to unlock the app",
+                            color = androidx.compose.ui.graphics.Color(0xFF9FC8F4),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                if (checking || busy) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        color = androidx.compose.ui.graphics.Color(0xFF47EAFF)
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        if (busy) "Activating your licence…" else "Checking licence…",
+                        color = androidx.compose.ui.graphics.Color(0xFFB9C9E8)
+                    )
+                } else {
+                    OutlinedTextField(
+                        value = licenseCode,
+                        onValueChange = {
+                            licenseCode = it.uppercase()
+                                .filter { c -> c.isLetterOrDigit() || c == '-' }
+                                .take(32)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Activation code") },
+                        placeholder = { Text("Paste your activation code") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Characters
+                        ),
+                        enabled = configured,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(13.dp),
+                        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = androidx.compose.ui.graphics.Color(0xFFEDF5FF),
+                            unfocusedTextColor = androidx.compose.ui.graphics.Color(0xFFEDF5FF),
+                            focusedBorderColor = androidx.compose.ui.graphics.Color(0xFF47EAFF),
+                            unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFF405D91),
+                            focusedLabelColor = androidx.compose.ui.graphics.Color(0xFF47EAFF),
+                            unfocusedLabelColor = androidx.compose.ui.graphics.Color(0xFF91A9D1),
+                            cursorColor = androidx.compose.ui.graphics.Color(0xFF47EAFF),
+                            focusedContainerColor = androidx.compose.ui.graphics.Color(0xFF0A142C),
+                            unfocusedContainerColor = androidx.compose.ui.graphics.Color(0xFF0A142C)
+                        )
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Button(
+                        onClick = {
+                            val code = licenseCode.trim().uppercase()
+                            if (code.length < 12) {
+                                message = "Enter the complete activation code."
+                                return@Button
+                            }
+                            busy = true
+                            message = ""
+                            val app = FirebaseApp.initializeApp(context)
+                            if (app == null) {
+                                configured = false
+                                busy = false
+                                message = "Connect to the internet and contact the Cool Tech owner if this continues."
+                                return@Button
+                            }
+                            val auth = FirebaseAuth.getInstance()
+                            val activate: (String) -> Unit = { uid ->
+                                val id = sha256(code)
+                                val ref = FirebaseFirestore.getInstance().collection("licenses").document(id)
+                                val deviceId = installationId(context)
+                                FirebaseFirestore.getInstance().runTransaction { transaction ->
+                                    val snapshot = transaction.get(ref)
+                                    if (!snapshot.exists() || snapshot.getString("status") != "available") {
+                                        throw IllegalStateException("This code is invalid, already used, or revoked.")
+                                    }
+                                    val plan = snapshot.getString("planType")
+                                    val days = snapshot.getLong("durationDays")
+                                    val validPlan = plan == "lifetime" ||
+                                        plan == "monthly" && days == 30L ||
+                                        plan == "yearly" && days == 365L ||
+                                        plan == "free" && (days == null || days in 1L..36500L)
+                                    if (!validPlan) throw IllegalStateException("This licence plan is invalid. Contact the Cool Tech owner.")
+                                    transaction.update(
+                                        ref,
+                                        mapOf(
+                                            "status" to "active",
+                                            "activatedUid" to uid,
+                                            "deviceId" to deviceId,
+                                            "activatedAt" to FieldValue.serverTimestamp()
+                                        )
+                                    )
+                                    true
+                                }.addOnSuccessListener {
+                                    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                                        .edit()
+                                        .putString(KEY_LICENSE_ID, id)
+                                        .putBoolean(KEY_LOCAL_ACTIVE, true)
+                                        .putLong(KEY_LAST_ONLINE_CHECK, System.currentTimeMillis())
+                                        .apply()
+                                    hasLocalActivation = true
+                                    busy = false
+                                    activated = true
+                                    checking = false
+                                }.addOnFailureListener { error ->
+                                    busy = false
+                                    checking = false
+                                    message = error.localizedMessage
+                                        ?: "Activation failed. Check your internet connection and try again."
+                                }
+                            }
+                            val user = auth.currentUser
+                            if (user != null) activate(user.uid)
+                            else auth.signInAnonymously()
+                                .addOnSuccessListener { result ->
+                                    val uid = result.user?.uid
+                                    if (!uid.isNullOrBlank()) activate(uid)
+                                    else {
+                                        busy = false
+                                        message = "Could not verify your account. Please try again online."
+                                    }
+                                }
+                                .addOnFailureListener {
+                                    busy = false
+                                    message = "Connect to the internet to activate your licence."
+                                }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = configured && !busy && licenseCode.isNotBlank(),
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = androidx.compose.ui.graphics.Color(0xFF087FB8),
+                            contentColor = androidx.compose.ui.graphics.Color.White,
+                            disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF233452)
+                        ),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(13.dp)
+                    ) {
+                        Text(
+                            "⚡  ACTIVATE & CONTINUE",
+                            modifier = Modifier.padding(vertical = 5.dp),
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                        )
+                    }
+                }
+                if (message.isNotBlank()) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        message,
+                        color = androidx.compose.ui.graphics.Color(0xFFFF9DAF),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+            NeonPanel(borderColor = androidx.compose.ui.graphics.Color(0xFF168DBD)) {
+                Text(
+                    "WELCOME TO COOL TECH",
+                    color = androidx.compose.ui.graphics.Color(0xFF47EAFF),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Professional services.\nMade simple.",
+                    color = androidx.compose.ui.graphics.Color(0xFFF0F5FF),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold
+                )
+                Text(
+                    "Manage your home-service work in one place.",
+                    color = androidx.compose.ui.graphics.Color(0xFFA9C8EC),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
+            Spacer(Modifier.height(20.dp))
+            Text(
+                "CHOOSE YOUR ACCESS PLAN",
+                color = androidx.compose.ui.graphics.Color(0xFFF0F5FF),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+            )
+            Spacer(Modifier.height(10.dp))
             PlanPurchaseOption(
-                title = "Monthly",
+                title = "MONTHLY",
                 price = "Rs. 500",
                 description = "30 days from first activation",
+                borderColor = androidx.compose.ui.graphics.Color(0xFF12BCEB),
                 onBuy = { openCoolTechWhatsApp(context, "Hello Cool Tech, I want to buy the Monthly plan (Rs. 500). Please guide me with payment and activation.") }
             )
             PlanPurchaseOption(
-                title = "Yearly",
+                title = "YEARLY",
                 price = "Rs. 2,500",
-                description = "365 days from first activation",
+                description = "365 days from first activation · Popular",
+                borderColor = androidx.compose.ui.graphics.Color(0xFF9B55F4),
                 onBuy = { openCoolTechWhatsApp(context, "Hello Cool Tech, I want to buy the Yearly plan (Rs. 2,500). Please guide me with payment and activation.") }
             )
             PlanPurchaseOption(
-                title = "Lifetime",
+                title = "LIFETIME",
                 price = "Rs. 6,000",
-                description = "One-time payment; no expiry",
+                description = "One-time payment · Never expires",
+                borderColor = androidx.compose.ui.graphics.Color(0xFF12BCEB),
                 onBuy = { openCoolTechWhatsApp(context, "Hello Cool Tech, I want to buy the Lifetime plan (Rs. 6,000). Please guide me with payment and activation.") }
             )
 
-            Spacer(Modifier.height(12.dp))
-            Text("Payment methods", style = MaterialTheme.typography.titleMedium)
-            Text("Easypaisa: 03433676056", style = MaterialTheme.typography.bodyLarge)
-            Text("JazzCash: 03072644658", style = MaterialTheme.typography.bodyLarge)
-            Text("WhatsApp: 03433676056", style = MaterialTheme.typography.bodyLarge)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "After choosing a plan, message us on WhatsApp. Pay using Easypaisa or JazzCash, then send your payment confirmation. Your licence code will be issued after we confirm the payment in our account.",
-                style = MaterialTheme.typography.bodySmall
-            )
-            Button(
-                onClick = { openCoolTechWhatsApp(context, "Hello Cool Tech, I would like information about the app and subscription plans.") },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Contact Cool Tech on WhatsApp") }
-
-            Spacer(Modifier.height(20.dp))
-            Text("Already purchased? Activate your licence", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(12.dp))
-            if (checking || busy) {
-                CircularProgressIndicator()
-                Spacer(Modifier.height(12.dp))
-                Text("Checking licence…")
-            } else {
-                OutlinedTextField(
-                    value = licenseCode,
-                    onValueChange = { licenseCode = it.uppercase().filter { c -> c.isLetterOrDigit() || c == '-' }.take(32) },
-                    label = { Text("Activation code") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-                    enabled = configured
-                )
-                Spacer(Modifier.height(12.dp))
-                Button(
-                    onClick = {
-                        val code = licenseCode.trim().uppercase()
-                        if (code.length < 12) {
-                            message = "Enter the complete activation code."
-                            return@Button
-                        }
-                        busy = true
-                        message = ""
-                        val app = FirebaseApp.initializeApp(context)
-                        if (app == null) {
-                            configured = false
-                            busy = false
-                            message = "Connect to the internet and contact the Cool Tech owner if this continues."
-                            return@Button
-                        }
-                        val auth = FirebaseAuth.getInstance()
-                        val activate: (String) -> Unit = { uid ->
-                            val id = sha256(code)
-                            val ref = FirebaseFirestore.getInstance().collection("licenses").document(id)
-                            val deviceId = installationId(context)
-                            FirebaseFirestore.getInstance().runTransaction { transaction ->
-                                val snapshot = transaction.get(ref)
-                                if (!snapshot.exists() || snapshot.getString("status") != "available") {
-                                    throw IllegalStateException("This code is invalid, already used, or revoked.")
-                                }
-                                val plan = snapshot.getString("planType")
-                                val days = snapshot.getLong("durationDays")
-                                val validPlan = plan == "lifetime" ||
-                                    plan == "monthly" && days == 30L ||
-                                    plan == "yearly" && days == 365L ||
-                                    plan == "free" && (days == null || days in 1L..36500L)
-                                if (!validPlan) throw IllegalStateException("This licence plan is invalid. Contact the Cool Tech owner.")
-                                transaction.update(
-                                    ref,
-                                    mapOf(
-                                        "status" to "active",
-                                        "activatedUid" to uid,
-                                        "deviceId" to deviceId,
-                                        "activatedAt" to FieldValue.serverTimestamp()
-                                    )
-                                )
-                                true
-                            }.addOnSuccessListener {
-                                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                                    .edit()
-                                    .putString(KEY_LICENSE_ID, id)
-                                    .putBoolean(KEY_LOCAL_ACTIVE, true)
-                                    .putLong(KEY_LAST_ONLINE_CHECK, System.currentTimeMillis())
-                                    .apply()
-                                hasLocalActivation = true
-                                busy = false
-                                activated = true
-                                checking = false
-                            }.addOnFailureListener { error ->
-                                busy = false
-                                checking = false
-                                message = error.localizedMessage ?: "Activation failed. Check your internet connection and try again."
-                            }
-                        }
-                        val user = auth.currentUser
-                        if (user != null) activate(user.uid)
-                        else auth.signInAnonymously()
-                            .addOnSuccessListener { result ->
-                                val uid = result.user?.uid
-                                if (!uid.isNullOrBlank()) activate(uid)
-                                else {
-                                    busy = false
-                                    message = "Could not verify your account. Please try again online."
-                                }
-                            }
-                            .addOnFailureListener {
-                                busy = false
-                                message = "Connect to the internet to activate your licence."
-                            }
-                    },
-                    enabled = configured && !busy && licenseCode.isNotBlank()
-                ) { Text("Activate Cool Tech") }
-                if (message.isNotBlank()) {
-                    Spacer(Modifier.height(12.dp))
-                    Text(message, color = MaterialTheme.colorScheme.error)
-                }
-                Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(14.dp))
+            NeonPanel(borderColor = androidx.compose.ui.graphics.Color(0xFF12C98B)) {
                 Text(
-                    "Your subscription starts on first activation. After activation, the app works offline. Expiry and revocation are checked when internet is available again. One code works on one app installation.",
+                    "PAYMENT OPTIONS",
+                    color = androidx.compose.ui.graphics.Color(0xFF7CECC4),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                )
+                Spacer(Modifier.height(7.dp))
+                Text("Easypaisa   03433676056", color = androidx.compose.ui.graphics.Color(0xFFE4EDFF))
+                Text("JazzCash     03072644658", color = androidx.compose.ui.graphics.Color(0xFFE4EDFF))
+                Text("WhatsApp    03433676056", color = androidx.compose.ui.graphics.Color(0xFFE4EDFF))
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "After payment, your activation code is issued once we confirm the payment in our account.",
+                    color = androidx.compose.ui.graphics.Color(0xFF9BAFD0),
                     style = MaterialTheme.typography.bodySmall
                 )
+                Spacer(Modifier.height(10.dp))
+                Button(
+                    onClick = {
+                        openCoolTechWhatsApp(
+                            context,
+                            "Hello Cool Tech, I would like information about the app and subscription plans."
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = androidx.compose.ui.graphics.Color(0xFF087F72)
+                    )
+                ) { Text("Contact Cool Tech on WhatsApp") }
             }
+
+            Spacer(Modifier.height(16.dp))
+            Text(
+                "Your subscription starts on first activation. After activation, the app works offline. Expiry and revocation are checked when internet is available again. One code works on one app installation.",
+                color = androidx.compose.ui.graphics.Color(0xFF8295B8),
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            Spacer(Modifier.height(20.dp))
         }
     }
 }
@@ -393,25 +549,64 @@ private fun sha256(value: String): String =
         .joinToString("") { "%02x".format(it) }
 
 @Composable
+private fun NeonPanel(
+    borderColor: androidx.compose.ui.graphics.Color,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+        color = androidx.compose.ui.graphics.Color(0xFF101A35),
+        border = androidx.compose.foundation.BorderStroke(1.dp, borderColor.copy(alpha = 0.72f)),
+        shadowElevation = 8.dp
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(17.dp),
+            content = content
+        )
+    }
+}
+
+@Composable
 private fun PlanPurchaseOption(
     title: String,
     price: String,
     description: String,
+    borderColor: androidx.compose.ui.graphics.Color,
     onBuy: () -> Unit
 ) {
-    androidx.compose.material3.Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(price, style = MaterialTheme.typography.headlineSmall)
-            Text(description, style = MaterialTheme.typography.bodySmall)
-            Spacer(Modifier.height(8.dp))
-            Button(onClick = onBuy, modifier = Modifier.fillMaxWidth()) {
-                Text("Buy this plan on WhatsApp")
-            }
+    NeonPanel(borderColor = borderColor) {
+        Text(
+            title,
+            color = borderColor,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold
+        )
+        Text(
+            price,
+            color = androidx.compose.ui.graphics.Color(0xFFF1F6FF),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+        )
+        Text(
+            description,
+            color = androidx.compose.ui.graphics.Color(0xFFA9C8EC),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Spacer(Modifier.height(10.dp))
+        Button(
+            onClick = onBuy,
+            modifier = Modifier.fillMaxWidth(),
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = borderColor.copy(alpha = 0.88f),
+                contentColor = androidx.compose.ui.graphics.Color(0xFF07101F)
+            ),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+        ) {
+            Text("Choose $title plan · WhatsApp", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
         }
     }
+    Spacer(Modifier.height(10.dp))
 }
 
 private fun openCoolTechWhatsApp(context: Context, message: String) {
