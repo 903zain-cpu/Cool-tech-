@@ -2,6 +2,9 @@ name: Deploy Cool Tech Owner Portal
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - licensing-admin-portal
 
 permissions:
   contents: read
