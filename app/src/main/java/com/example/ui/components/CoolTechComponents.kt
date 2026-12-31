@@ -82,6 +82,7 @@ import com.example.models.JobStatus
 import com.example.models.PaymentStatus
 import com.example.navigation.Routes
 import com.example.ui.theme.CoolBlueDark
+import com.example.ui.theme.CoolBlueBright
 import com.example.ui.theme.CoolBlueLight
 import com.example.ui.theme.CoolBluePrimary
 import com.example.ui.theme.CoolBorder
@@ -91,6 +92,7 @@ import com.example.ui.theme.CoolErrorBg
 import com.example.ui.theme.CoolSuccess
 import com.example.ui.theme.CoolSuccessBg
 import com.example.ui.theme.CoolSurface
+import com.example.ui.theme.CoolSurfaceVariant
 import com.example.ui.theme.CoolTextPrimary
 import com.example.ui.theme.CoolTextSecondary
 import com.example.ui.theme.CoolWarning
