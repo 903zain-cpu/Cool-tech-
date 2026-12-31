@@ -1,23 +1,25 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // IMPORTANT: Replace this placeholder with the UID of the owner account
-    // created in Firebase Authentication before deploying these rules.
     function isOwner() {
       return request.auth != null &&
         request.auth.uid == "UDpBp8PDx4PnBvYLA2zm7XyiXr93";
     }
 
     match /licenses/{licenseId} {
+      // The app can read an unused code only to activate it, or read its own licence.
       allow read: if isOwner() ||
         (request.auth != null &&
           (resource.data.status == "available" ||
            resource.data.activatedUid == request.auth.uid));
 
+      // Licence creation, deletion, plan selection, duration and all administration
+      // remain owner-only. Free codes are therefore never self-service.
       allow create, delete: if isOwner();
 
-      // Only the owner can edit or revoke a licence, except that an authenticated
-      // app installation may claim an available licence exactly once.
+      // An app installation may claim an available code exactly once.
+      // The activation timestamp must be Firestore's trusted request time.
+      // Plan and duration fields cannot be changed by the app during activation.
       allow update: if isOwner() ||
         (request.auth != null &&
          resource.data.status == "available" &&
@@ -25,6 +27,7 @@ service cloud.firestore {
          request.resource.data.activatedUid == request.auth.uid &&
          request.resource.data.deviceId is string &&
          request.resource.data.deviceId.size() > 10 &&
+         request.resource.data.activatedAt == request.time &&
          request.resource.data.diff(resource.data).affectedKeys()
            .hasOnly(["status", "activatedUid", "deviceId", "activatedAt"]));
     }
