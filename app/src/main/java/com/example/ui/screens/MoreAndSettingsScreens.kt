@@ -163,6 +163,9 @@ fun MoreScreen(
                 }
             }
 
+            // Licence status is also visible directly from the More tab.
+            LicenseStatusCard()
+
             CoolCard(contentPadding = PaddingValues(vertical = 4.dp)) {
                 MenuRow("Services & Categories", "Manage custom services and PKR prices", Icons.Outlined.HomeRepairService, onOpenServices)
                 HorizontalDivider(color = CoolDivider)
@@ -823,7 +826,18 @@ fun AboutScreen(
                 color = CoolTextSecondary,
                 textAlign = TextAlign.Center
             )
-            Text("Version 1.0.0", style = MaterialTheme.typography.labelLarge, color = CoolTextPrimary)
+            Text("Version 1.2.0", style = MaterialTheme.typography.labelLarge, color = CoolTextPrimary)
+            Text(
+                "Built by Crazy Gamers",
+                style = MaterialTheme.typography.titleSmall,
+                color = CoolBluePrimary,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                "Powered by Crazy Gamers",
+                style = MaterialTheme.typography.bodySmall,
+                color = CoolTextSecondary
+            )
 
             CoolCard {
                 Text(
