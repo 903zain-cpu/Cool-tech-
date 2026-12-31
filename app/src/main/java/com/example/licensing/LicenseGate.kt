@@ -379,12 +379,23 @@ fun LicenseGate(content: @Composable () -> Unit) {
                                     )
                                     true
                                 }.addOnSuccessListener {
-                                    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                                        .edit()
+                                    val licencePrefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                                    licencePrefs.edit()
                                         .putString(KEY_LICENSE_ID, id)
                                         .putBoolean(KEY_LOCAL_ACTIVE, true)
                                         .putLong(KEY_LAST_ONLINE_CHECK, System.currentTimeMillis())
                                         .apply()
+                                    ref.get().addOnSuccessListener { activeSnapshot ->
+                                        val plan = activeSnapshot.getString("planType")
+                                        val activatedAt = activeSnapshot.getTimestamp("activatedAt")?.toDate()?.time
+                                        if (!plan.isNullOrBlank() && activatedAt != null) {
+                                            licencePrefs.edit()
+                                                .putString("cached_plan_type", plan)
+                                                .putLong("cached_duration_days", activeSnapshot.getLong("durationDays") ?: -1L)
+                                                .putLong("cached_activated_at_ms", activatedAt)
+                                                .apply()
+                                        }
+                                    }
                                     hasLocalActivation = true
                                     busy = false
                                     activated = true
