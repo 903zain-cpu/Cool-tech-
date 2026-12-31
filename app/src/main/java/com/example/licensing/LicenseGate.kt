@@ -58,11 +58,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * Offline-first licence gate.
  *
- * The first activation requires a live Firebase connection. Once activated, a local
- * activation record lets the app open offline. Firebase status and subscription expiry
- * are enforced on the next successful online check. Consequently, expiry and revocation
- * cannot be enforced while the device remains offline.
+ * First activation requires internet so the activation date is trusted. After activation,
+ * the cached plan and server activation timestamp enforce subscription expiry locally,
+ * even while offline. Server-side revocation is learned on the next successful connection.
  *
+ * Local expiry uses the device wall clock; a determined user may tamper with device time.
  * The installation ID is an app-installation token, not a hardware fingerprint.
  */
 @Composable
@@ -77,6 +77,36 @@ fun LicenseGate(content: @Composable () -> Unit) {
     var message by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val refreshInFlight = remember { AtomicBoolean(false) }
+
+    // Enforce the purchased term from the activation data saved on this installation.
+    // This runs locally and does not need Firebase or an internet connection.
+    fun enforceCachedTerm(): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val plan = prefs.getString("cached_plan_type", null) ?: return true
+        if (plan == "lifetime" || plan == "free" && prefs.getLong("cached_duration_days", -1L) < 0L) return true
+        val durationDays = prefs.getLong("cached_duration_days", -1L)
+        val activatedAt = prefs.getLong("cached_activated_at_ms", 0L)
+        if (durationDays <= 0L || activatedAt <= 0L) return true
+        val expiryMillis = activatedAt + durationDays * 24L * 60L * 60L * 1000L
+        val now = System.currentTimeMillis()
+        val lastSeen = prefs.getLong("last_seen_device_time_ms", 0L)
+        if (lastSeen > 0L && now < lastSeen) {
+            activated = false
+            hasLocalActivation = false
+            message = "This licence has expired or is no longer active. Contact the Cool Tech owner."
+            prefs.edit().remove(KEY_LOCAL_ACTIVE).apply()
+            return false
+        }
+        prefs.edit().putLong("last_seen_device_time_ms", maxOf(now, lastSeen)).apply()
+        if (now >= expiryMillis) {
+            activated = false
+            hasLocalActivation = false
+            message = "This licence has expired or is no longer active. Contact the Cool Tech owner."
+            prefs.edit().remove(KEY_LOCAL_ACTIVE).apply()
+            return false
+        }
+        return true
+    }
 
     fun isWithinTerm(snapshot: DocumentSnapshot): Boolean {
         val plan = snapshot.getString("planType") ?: return false
@@ -93,6 +123,10 @@ fun LicenseGate(content: @Composable () -> Unit) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val documentId = prefs.getString(KEY_LICENSE_ID, null)
         if (documentId.isNullOrBlank()) {
+            checking = false
+            return
+        }
+        if (!enforceCachedTerm()) {
             checking = false
             return
         }
@@ -145,6 +179,7 @@ fun LicenseGate(content: @Composable () -> Unit) {
         val online = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
             capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
         if (!online) {
+            enforceCachedTerm()
             checking = false
             return
         }
@@ -185,7 +220,7 @@ fun LicenseGate(content: @Composable () -> Unit) {
         val savedId = prefs.getString(KEY_LICENSE_ID, null)
         // Older app builds persisted the licence document ID only after successful online activation.
         // Treat that existing record as a valid local activation during this upgrade.
-        val locallyActivated = !savedId.isNullOrBlank()
+        val locallyActivated = !savedId.isNullOrBlank() && enforceCachedTerm()
         hasLocalActivation = locallyActivated
         activated = locallyActivated
         checking = !locallyActivated
