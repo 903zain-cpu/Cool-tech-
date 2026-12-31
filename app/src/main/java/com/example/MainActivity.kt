@@ -29,6 +29,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.licensing.LicenseGate
 import com.example.navigation.Routes
 import com.example.ui.components.CoolBottomBar
 import com.example.ui.components.FullScreenLoadingOverlay
@@ -75,7 +76,7 @@ class MainActivity : ComponentActivity() {
                         backupManager = app.container.backupManager
                     )
                 )
-                CoolTechNavRoot(vm)
+                LicenseGate { CoolTechNavRoot(vm) }
             }
         }
     }
