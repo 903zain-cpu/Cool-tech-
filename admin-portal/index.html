@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cool Tech Owner Portal</title>
+  <style>
+    body{font:16px system-ui,sans-serif;max-width:980px;margin:36px auto;padding:0 16px;color:#172033;background:#f5f7fb}
+    h1{margin-bottom:4px}.muted{color:#5c6678}.panel{background:#fff;border:1px solid #dce2ec;border-radius:14px;padding:20px;margin:18px 0}
+    input,button{font:inherit;padding:11px;border-radius:8px;border:1px solid #c7d0df}input{width:min(100%,340px);box-sizing:border-box}
+    button{background:#1458a6;color:white;border:0;cursor:pointer;margin:4px}button.secondary{background:#e8eef7;color:#173b66}
+    button.danger{background:#a52a2a}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #e5e9f0;font-size:14px}
+    code{overflow-wrap:anywhere}.hidden{display:none}.notice{padding:12px;background:#edf4ff;border-radius:8px;margin:12px 0}
+  </style>
+</head>
+<body>
+  <h1>Cool Tech Owner Portal</h1>
+  <p class="muted">Create, view, revoke and reset customer activation licences.</p>
+  <div class="panel">
+    <h2>Owner sign-in</h2>
+    <p class="muted">Use the owner account created in Firebase Authentication. Never share this account.</p>
+    <input id="email" type="email" autocomplete="username" placeholder="Owner email">
+    <input id="password" type="password" autocomplete="current-password" placeholder="Password">
+    <button id="signIn">Sign in</button><button id="signOut" class="secondary hidden">Sign out</button>
+    <p id="authStatus" class="muted">Signed out</p>
+  </div>
+  <main id="dashboard" class="hidden">
+    <div class="panel">
+      <h2>Create customer licence</h2>
+      <input id="customer" placeholder="Customer / business name">
+      <button id="create">Generate one-device licence</button>
+      <div id="newCode" class="notice hidden"></div>
+      <p class="muted">The activation code is shown only once. Copy it and send it privately to the paying customer.</p>
+    </div>
+    <div class="panel">
+      <h2>Licences</h2>
+      <button id="refresh" class="secondary">Refresh list</button>
+      <div style="overflow-x:auto"><table><thead><tr><th>Customer</th><th>Status</th><th>Activated</th><th>Actions</th></tr></thead><tbody id="licenses"></tbody></table></div>
+    </div>
+  </main>
+  <div class="panel muted">
+    <strong>Security:</strong> This portal is only an interface. Firestore security rules are the authority and must contain your Firebase owner's UID before deployment. Do not publish Firebase service-account keys or admin credentials in this site.
+  </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, getDocs, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    // Replace with the Web app configuration from Firebase Console > Project settings.
+    const firebaseConfig = {
+      apiKey: "REPLACE_WITH_FIREBASE_WEB_API_KEY",
+      authDomain: "REPLACE_WITH_PROJECT.firebaseapp.com",
+      projectId: "REPLACE_WITH_PROJECT_ID",
+      appId: "REPLACE_WITH_FIREBASE_WEB_APP_ID"
+    };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const el = id => document.getElementById(id);
+    const hash = async value => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)))]
+      .map(x => x.toString(16).padStart(2,"0")).join("");
+    const randomCode = () => {
+      const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const bytes = crypto.getRandomValues(new Uint8Array(20));
+      const raw = [...bytes].map(b => alphabet[b % alphabet.length]).join("");
+      return raw.match(/.{1,5}/g).join("-");
+    };
+    const show = (id, yes) => el(id).classList.toggle("hidden", !yes);
+
+    el("signIn").onclick = async () => {
+      try { await signInWithEmailAndPassword(auth, el("email").value.trim(), el("password").value); }
+      catch (e) { el("authStatus").textContent = e.message; }
+    };
+    el("signOut").onclick = () => signOut(auth);
+    onAuthStateChanged(auth, user => {
+      show("dashboard", !!user); show("signOut", !!user); show("signIn", !user);
+      el("authStatus").textContent = user ? "Signed in: " + user.email : "Signed out";
+      if (user) refresh();
+    });
+
+    el("create").onclick = async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      const customer = el("customer").value.trim() || "Customer";
+      const code = randomCode();
+      const id = await hash(code);
+      try {
+        await setDoc(doc(db, "licenses", id), {
+          customer, status: "available", deviceLimit: 1, activatedUid: null, deviceId: null,
+          createdAt: serverTimestamp(), activatedAt: null
+        });
+        el("newCode").textContent = "NEW ACTIVATION CODE (copy now): " + code;
+        show("newCode", true);
+        el("customer").value = "";
+        await refresh();
+      } catch (e) { alert("Could not create licence: " + e.message); }
+    };
+
+    async function refresh() {
+      try {
+        const snap = await getDocs(collection(db, "licenses"));
+        el("licenses").replaceChildren();
+        snap.forEach(item => {
+          const data = item.data();
+          const tr = document.createElement("tr");
+          const name = document.createElement("td"); name.textContent = data.customer || "Customer";
+          const status = document.createElement("td"); status.textContent = data.status || "unknown";
+          const activated = document.createElement("td"); activated.textContent = data.activatedAt?.toDate?.().toLocaleString() || "—";
+          const actions = document.createElement("td");
+          const revoke = document.createElement("button"); revoke.className = "danger"; revoke.textContent = "Revoke";
+          revoke.disabled = data.status === "revoked";
+          revoke.onclick = async () => { if (confirm("Revoke this customer's licence?")) { await updateDoc(item.ref,{status:"revoked"}); await refresh(); } };
+          const reset = document.createElement("button"); reset.className = "secondary"; reset.textContent = "Reset device";
+          reset.onclick = async () => { if (confirm("Allow this customer to activate on a new installation?")) { await updateDoc(item.ref,{status:"available",activatedUid:null,deviceId:null,activatedAt:null}); await refresh(); } };
+          actions.append(revoke, reset); tr.append(name,status,activated,actions); el("licenses").append(tr);
+        });
+      } catch (e) { el("authStatus").textContent = "Could not load licences: " + e.message; }
+    }
+    el("refresh").onclick = refresh;
+  </script>
+</body>
+</html>
