@@ -107,8 +107,8 @@ fun CoolTopBar(
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     Surface(
-        color = CoolBluePrimary,
-        shadowElevation = 3.dp,
+        color = Color(0xFF0B1430),
+        shadowElevation = 5.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -264,7 +264,7 @@ fun CoolCard(
             modifier = modifier.fillMaxWidth(),
             shape = shape,
             colors = CardDefaults.cardColors(containerColor = backgroundColor),
-            border = BorderStroke(1.dp, CoolBorder),
+            border = BorderStroke(1.dp, CoolBorder.copy(alpha = 0.9f)),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
             Column(modifier = Modifier.padding(contentPadding), content = content)
@@ -274,7 +274,7 @@ fun CoolCard(
             modifier = modifier.fillMaxWidth(),
             shape = shape,
             colors = CardDefaults.cardColors(containerColor = backgroundColor),
-            border = BorderStroke(1.dp, CoolBorder),
+            border = BorderStroke(1.dp, CoolBorder.copy(alpha = 0.9f)),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
             Column(modifier = Modifier.padding(contentPadding), content = content)
@@ -490,10 +490,13 @@ fun CoolSearchBar(
         singleLine = true,
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = CoolSurface,
-            unfocusedContainerColor = CoolSurface,
+            focusedContainerColor = CoolSurfaceVariant,
+            unfocusedContainerColor = CoolSurfaceVariant,
             focusedBorderColor = CoolBluePrimary,
-            unfocusedBorderColor = CoolBorder
+            unfocusedBorderColor = CoolBorder,
+            focusedTextColor = CoolTextPrimary,
+            unfocusedTextColor = CoolTextPrimary,
+            cursorColor = CoolBlueBright
         )
     )
 }
@@ -586,11 +589,14 @@ fun CoolTextField(
         supportingText = supportingText?.let { { Text(it) } },
         shape = RoundedCornerShape(12.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = CoolSurface,
-            unfocusedContainerColor = CoolSurface,
+            focusedContainerColor = CoolSurfaceVariant,
+            unfocusedContainerColor = CoolSurfaceVariant,
             focusedBorderColor = CoolBluePrimary,
             unfocusedBorderColor = CoolBorder,
-            focusedLabelColor = CoolBluePrimary
+            focusedLabelColor = CoolBlueBright,
+            focusedTextColor = CoolTextPrimary,
+            unfocusedTextColor = CoolTextPrimary,
+            cursorColor = CoolBlueBright
         ),
         modifier = modifier
             .fillMaxWidth()
@@ -621,10 +627,13 @@ fun CoolDropdownField(
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = CoolSurface,
-                unfocusedContainerColor = CoolSurface,
+                focusedContainerColor = CoolSurfaceVariant,
+                unfocusedContainerColor = CoolSurfaceVariant,
                 focusedBorderColor = CoolBluePrimary,
-                unfocusedBorderColor = CoolBorder
+                unfocusedBorderColor = CoolBorder,
+                focusedTextColor = CoolTextPrimary,
+                unfocusedTextColor = CoolTextPrimary,
+                cursorColor = CoolBlueBright
             ),
             modifier = Modifier
                 .menuAnchor(MenuAnchorType.PrimaryNotEditable)
