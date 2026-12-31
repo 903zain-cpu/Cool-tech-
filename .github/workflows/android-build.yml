@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - licensing-admin-portal
   workflow_dispatch:
 
 jobs:
