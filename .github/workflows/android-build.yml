@@ -44,6 +44,9 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Verify Firebase Android configuration
+        run: test -s app/google-services.json
+
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
