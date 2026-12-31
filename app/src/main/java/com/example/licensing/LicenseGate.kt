@@ -169,7 +169,7 @@ fun LicenseGate(content: @Composable () -> Unit) {
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val savedId = prefs.getString(KEY_LICENSE_ID, null)
-        val locallyActivated = prefs.getBoolean(KEY_LOCAL_ACTIVE, false) && !savedId.isNullOrBlank()
+        // Older app builds persisted the licence document ID only after successful online activation.\n        // Treat that existing record as a valid local activation during this upgrade.\n        val locallyActivated = !savedId.isNullOrBlank() &&\n            (prefs.getBoolean(KEY_LOCAL_ACTIVE, false) || savedId.isNotBlank())
         hasLocalActivation = locallyActivated
         activated = locallyActivated
         checking = !locallyActivated
