@@ -4,7 +4,7 @@ import android.app.Activity
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
@@ -12,7 +12,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
-private val CoolTechLightColorScheme = lightColorScheme(
+private val CoolTechNeonColorScheme = darkColorScheme(
     primary = CoolBluePrimary,
     onPrimary = Color.White,
     primaryContainer = CoolBlueLight,
@@ -57,13 +57,13 @@ fun CoolTechTheme(
             val window = (view.context as? Activity)?.window ?: return@SideEffect
             WindowCompat.getInsetsController(window, view).apply {
                 isAppearanceLightStatusBars = false
-                isAppearanceLightNavigationBars = true
+                isAppearanceLightNavigationBars = false
             }
         }
     }
 
     MaterialTheme(
-        colorScheme = CoolTechLightColorScheme,
+        colorScheme = CoolTechNeonColorScheme,
         typography = CoolTechTypography,
         shapes = CoolTechShapes,
         content = content
