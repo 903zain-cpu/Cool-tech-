@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cool_blue_primary">#FF1565C0</color>
+    <color name="cool_blue_dark">#FF0D47A1</color>
+    <color name="cool_blue_light">#FFEAF3FC</color>
+    <color name="cool_bg">#FFF7F9FC</color>
+    <color name="cool_white">#FFFFFFFF</color>
+    <color name="cool_navy_text">#FF172B4D</color>
+    <color name="cool_grey_text">#FF68778A</color>
+    <color name="cool_border">#FFE3E8EF</color>
+    <color name="cool_success">#FF1B873F</color>
+    <color name="cool_warning">#FFB26A00</color>
+    <color name="cool_error">#FFC62828</color>
+</resources>

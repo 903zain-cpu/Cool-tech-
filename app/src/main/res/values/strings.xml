@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Cool Tech</string>
+    <string name="app_tagline">Home Appliance Repair &amp; Maintenance</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_jobs">Jobs</string>
+    <string name="nav_customers">Customers</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_more">More</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_share_pdf">Share PDF</string>
+    <string name="action_print">Print</string>
+    <string name="cd_cool_tech_logo">Cool Tech Logo</string>
+    <string name="cd_navigate_back">Navigate back</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_more_options">More options</string>
+    <string name="cd_add">Add</string>
+    <string name="default_invoice_footer">Thank you for choosing Cool Tech!</string>
+    <string name="currency_pkr">PKR</string>
+</resources>

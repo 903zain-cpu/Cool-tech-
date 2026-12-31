@@ -1,0 +1,6 @@
+{
+  "name": "Cool Tech",
+  "description": "Offline business management app for Cool Tech home appliance repair and maintenance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
