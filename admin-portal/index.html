@@ -4,11 +4,46 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cool Tech Owner Portal</title>
 <style>
-body{font:16px system-ui,sans-serif;max-width:980px;margin:36px auto;padding:0 16px;color:#172033;background:#f5f7fb}
-h1{margin-bottom:4px}.muted{color:#5c6678}.panel{background:#fff;border:1px solid #dce2ec;border-radius:14px;padding:20px;margin:18px 0}
-input,select,button{font:inherit;padding:11px;border-radius:8px;border:1px solid #c7d0df;max-width:100%;box-sizing:border-box}
-input,select{width:min(100%,340px);display:block;margin:8px 0}button{background:#1458a6;color:white;border:0;cursor:pointer;margin:4px}button.secondary{background:#e8eef7;color:#173b66}button.danger{background:#a52a2a}button.delete{background:#6b2638}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #e5e9f0;font-size:14px}code{overflow-wrap:anywhere}.hidden{display:none}.notice{padding:12px;background:#edf4ff;border-radius:8px;margin:12px 0}
+:root{color-scheme:dark;--bg:#070b19;--panel:rgba(15,24,48,.88);--line:rgba(104,129,255,.24);--cyan:#47eaff;--violet:#9b7bff;--muted:#9aa8c8;--white:#edf5ff}
+*{box-sizing:border-box}
+body{font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;max-width:1220px;margin:0 auto;padding:34px 22px 56px;color:var(--white);background:radial-gradient(ellipse at 12% 0%,rgba(44,76,190,.28),transparent 34%),radial-gradient(ellipse at 90% 12%,rgba(125,53,211,.2),transparent 32%),linear-gradient(145deg,#070b19,#0a1024 58%,#080b18);min-height:100vh}
+h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.5px;margin:0 0 5px;background:linear-gradient(90deg,#fff,var(--cyan) 55%,#b99cff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px rgba(71,234,255,.12)}
+h2{font-size:19px;letter-spacing:-.3px;margin:0 0 16px;color:#f4f7ff}
+p{margin-top:7px}.muted{color:var(--muted)}
+body>p.muted{margin:0 0 24px;font-size:14px}
+.panel{background:linear-gradient(145deg,rgba(19,30,59,.94),rgba(12,19,40,.94));border:1px solid var(--line);border-radius:18px;padding:24px;margin:18px 0;box-shadow:0 14px 42px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035);position:relative}
+.panel:focus-within{border-color:rgba(71,234,255,.42);box-shadow:0 0 0 1px rgba(71,234,255,.08),0 14px 42px rgba(0,0,0,.24)}
+input,select,button{font:inherit;padding:11px 14px;border-radius:10px;border:1px solid rgba(133,157,220,.28);max-width:100%;box-sizing:border-box}
+input,select{width:min(100%,390px);display:block;margin:9px 0 15px;background:#0a1229;color:var(--white);outline:none}
+input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(71,234,255,.1)}
+label{color:#c6d4f4;font-size:13px;font-weight:650}
+button{background:linear-gradient(105deg,#176eaa,#6550bd);color:white;border:1px solid rgba(125,222,255,.3);cursor:pointer;margin:4px 5px 4px 0;font-weight:650;box-shadow:0 5px 18px rgba(42,104,196,.18);transition:transform .16s ease,filter .16s ease,border-color .16s ease}
+button:hover:not(:disabled){filter:brightness(1.16);transform:translateY(-1px);border-color:rgba(71,234,255,.7)}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+button.secondary{background:rgba(74,99,155,.2);color:#cfe7ff;border-color:rgba(112,151,222,.3);box-shadow:none}
+button.danger{background:linear-gradient(110deg,#87334f,#a74755);border-color:rgba(255,133,157,.35)}
+button.delete{background:linear-gradient(110deg,#8f244c,#c33e69);border-color:rgba(255,122,169,.48);color:#fff}
+table{width:100%;min-width:760px;border-collapse:separate;border-spacing:0}
+th,td{text-align:left;padding:13px 12px;border-bottom:1px solid rgba(129,151,205,.14);font-size:13px;vertical-align:middle}
+th{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#8fa9d9;background:rgba(56,76,130,.18);position:sticky;top:0}
+td{color:#dce7ff}
+td:last-child,th:last-child{position:sticky;right:0;background:#111c39;box-shadow:-12px 0 18px rgba(5,10,24,.5);min-width:240px}
+td:last-child button{font-size:12px;padding:8px 10px;margin:3px 3px 3px 0}
+tr:hover td{background-color:rgba(65,91,159,.12)}
+tr:hover td:last-child{background:#18264a}
+code{overflow-wrap:anywhere}.hidden{display:none}
+.notice{padding:15px;background:linear-gradient(110deg,rgba(25,112,145,.2),rgba(103,69,169,.18));border:1px solid rgba(71,234,255,.28);border-radius:12px;margin:14px 0;color:#e8faff;overflow-wrap:anywhere}
+#signIn,#create{background:linear-gradient(100deg,#087eaa,#6250c6);box-shadow:0 0 22px rgba(71,234,255,.13)}
+#signOut{float:right}
+#refresh{margin:0 0 14px}
+#dashboard .panel:first-child{border-color:rgba(155,123,255,.3)}
+#licenses tr td:nth-child(3){font-weight:700}
+#licenses tr td:nth-child(3)::first-letter{text-transform:uppercase}
+#licenses tr td:nth-child(3){color:#9ee9cf}
+#licenses tr:has(td:nth-child(3):is(:empty)) td:nth-child(3){color:var(--muted)}
+#freeDuration{padding:12px 14px;border:1px dashed rgba(155,123,255,.35);border-radius:12px;margin:12px 0}
+body>.panel:last-child{border-style:dashed;background:rgba(13,20,40,.7);font-size:13px}
+@media(max-width:650px){body{padding:22px 12px 40px}.panel{padding:17px;border-radius:15px;margin:14px 0}h2{font-size:17px}#signOut{float:none;margin-left:0}input,select{width:100%}td:last-child,th:last-child{min-width:230px}}
 </style>
 </head>
 <body>
