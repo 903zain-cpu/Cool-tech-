@@ -5,7 +5,7 @@ service cloud.firestore {
     // created in Firebase Authentication before deploying these rules.
     function isOwner() {
       return request.auth != null &&
-        request.auth.uid == "REPLACE_WITH_OWNER_FIREBASE_UID";
+        request.auth.uid == "UDpBp8PDx4PnBvYLA2zm7XyiXr93";
     }
 
     match /licenses/{licenseId} {
