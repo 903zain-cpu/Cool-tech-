@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -265,7 +267,7 @@ fun LicenseGate(content: @Composable () -> Unit) {
                         "HOME SERVICES",
                         color = androidx.compose.ui.graphics.Color(0xFF8DA8D5),
                         style = MaterialTheme.typography.labelSmall,
-                        letterSpacing = androidx.compose.ui.unit.sp(2)
+                        letterSpacing = 2.sp
                     )
                 }
             }
