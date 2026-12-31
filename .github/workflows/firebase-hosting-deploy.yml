@@ -36,4 +36,4 @@ jobs:
         run: npm install --global firebase-tools
 
       - name: Deploy owner portal to Firebase Hosting
-        run: firebase deploy --only hosting --project cool-tech-4959d --non-interactive
+        run: firebase deploy --only hosting,firestore:rules --project cool-tech-4959d --non-interactive
